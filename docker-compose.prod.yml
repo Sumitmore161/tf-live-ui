@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   frontend:
     build:
@@ -13,8 +11,6 @@ services:
     container_name: tf-live-frontend
     environment:
       - DATABASE_URL=postgresql://postgres:${DB_PASSWORD}@postgres:5432/travel_db
-    networks:
-      - tf-live-network
     restart: unless-stopped
 
   caddy:
@@ -29,8 +25,6 @@ services:
       - caddy_config:/config
     environment:
       - DOMAIN=${DOMAIN}
-    networks:
-      - tf-live-network
     restart: unless-stopped
 
 volumes:
@@ -38,5 +32,6 @@ volumes:
   caddy_config:
 
 networks:
-  tf-live-network:
+  default:
+    name: tf-live-network
     external: true

@@ -40,7 +40,7 @@ interface TravelRequest {
   event: Event
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_DOMAIN_NAME || 'http://localhost:8080'
+const API_BASE = process.env.NEXT_PUBLIC_DOMAIN_NAME
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState<TravelRequest[]>([])

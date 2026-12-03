@@ -6,7 +6,7 @@ import { MapPin, Users, CalendarDays, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 
 async function fetchItinerary(params: any) {
-  const BASE_URL = process.env.NEXT_PUBLIC_DOMAIN_NAME || 'http://localhost:3000';
+  const BASE_URL = process.env.NEXT_PUBLIC_DOMAIN_NAME;
   try {
     const value = typeof params.value === 'string' ? JSON.parse(params.value) : params.value;
     const response = await fetch(`${BASE_URL}/api/ai/itinerary/json`, {
@@ -47,7 +47,7 @@ export default function ItineraryPage({ searchParams }: ItineraryPageProps) {
         setError(err.message);
         setLoading(false);
       });
-  }, [searchParams]);300
+  }, [searchParams]);
 
   if (loading) return <div className="text-center py-10">Loading your itinerary...</div>;
   if (error || !data) return <div className="text-center py-10 text-red-600">Error: {error}</div>;

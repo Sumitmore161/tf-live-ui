@@ -1,36 +1,181 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Travelathon Frontend
 
-## Getting Started
+Next.js 16 (App Router) frontend for event-based itinerary planner.
 
-First, run the development server:
+## Quick Start (Local)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Create external network (once)
+docker network create tf-live-network
+
+# Copy .env.example to .env.local and fill in values
+cp .env.example .env.local
+# Edit .env.local with Supabase credentials
+
+# Start frontend only (connects to backend via host.docker.internal)
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Frontend runs on `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Backend must be running on `http://localhost:8080` (or set `NEXT_PUBLIC_DOMAIN_NAME` in `.env.local`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Production Deployment
 
-## Learn More
+### Prerequisites
+- Oracle Cloud ARM64 Ubuntu server
+- Docker & Docker Compose installed
+- Domain pointing to server (e.g., `sumit.duckdns.org`)
+- Backend already deployed on same network
 
-To learn more about Next.js, take a look at the following resources:
+### Server Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Create external network (if not exists)
+docker network create tf-live-network
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Copy .env.example to .env and fill in values
+cp .env.example .env
+# Edit .env with DOMAIN, Supabase credentials, and DB_PASSWORD
+```
 
-## Deploy on Vercel
+### Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+# Build and start production stack (frontend + Caddy)
+docker compose -f docker-compose.prod.yml up --build -d
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Check logs
+docker compose -f docker-compose.prod.yml logs -f
+```
+
+Services:
+- Frontend: `http://frontend:3000` (internal)
+- Caddy: ports 80/443 (public HTTPS at `https://${DOMAIN}`)
+- API proxied to backend at `http://backend:8080`
+
+### Update
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml build --no-cache frontend
+docker compose -f docker-compose.prod.yml up -d frontend
+```
+
+### Caddy Data Backup
+
+```bash
+# Backup Caddy data (certificates, config)
+docker run --rm -v tf-live-ui_caddy_data:/data -v $(pwd):/backup alpine \
+  tar czf /backup/caddy_data_$(date +%F).tar.gz -C /data .
+
+# Restore
+docker run --rm -v tf-live-ui_caddy_data:/data -v $(pwd):/backup alpine \
+  tar xzf /backup/caddy_data_2026-01-15.tar.gz -C /data
+```
+
+## Environment Variables
+
+### Build-time (passed as Docker build args)
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `NEXT_PUBLIC_DOMAIN_NAME` | Backend URL for browser calls | `https://sumit.duckdns.org` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | `https://xxx.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key | `sb_publishable_...` |
+| `BACKEND_URL` | Internal backend URL for rewrites | `http://backend:8080` |
+
+### Runtime (in .env, not baked into image)
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | PostgreSQL connection (prod: `postgresql://postgres:${DB_PASSWORD}@postgres:5432/travel_db`) |
+| `DOMAIN` | Production domain for Caddy |
+| `DB_PASSWORD` | PostgreSQL password (shared with backend) |
+
+## Local Development
+
+### Without Docker
+
+```bash
+# Install dependencies
+npm install
+
+# Generate Prisma client
+npm run contract:emit
+
+# Run dev server
+npm run dev
+```
+
+### With Docker (Local)
+
+```bash
+# Ensure backend is running on localhost:8080
+# Ensure PostgreSQL is accessible via host.docker.internal:5432
+
+docker compose up --build
+```
+
+## Tech Stack
+
+- Next.js 16.1.5 (App Router)
+- React 19.2.3
+- TypeScript
+- Prisma 8 ORM (`@prisma/orm-postgres`)
+- Supabase (`@supabase/supabase-js`)
+- Tailwind CSS 4
+- Radix UI
+- Node 24 (Docker)
+
+## Project Structure
+
+```
+src/
+├── app/                    # App Router pages
+│   ├── page.tsx           # Home
+│   ├── search/            # Event search
+│   ├── packages/[id]/     # Package details
+│   ├── itinerary/         # AI itinerary
+│   └── my-bookings/       # User bookings
+├── components/            # React components
+│   ├── ui/               # Base UI components
+│   └── Home/             # Home page sections
+├── context/              # React context (Auth)
+├── lib/                  # Utilities (Supabase, Prisma)
+├── prisma/               # Prisma ORM contract
+│   ├── contract.prisma   # Schema
+│   ├── contract.json     # Emitted contract
+│   ├── contract.d.ts     # TypeScript types
+│   └── db.ts             # Client
+└── types/                # TypeScript types
+```
+
+## Prisma Commands
+
+```bash
+# Emit contract (generate client)
+npm run contract:emit
+
+# Note: Prisma 8 uses contract.emit, not prisma generate
+# No database connection needed for contract emit
+```
+
+## API Calls
+
+All browser calls use relative `/api/*` paths:
+- In production: Caddy proxies `/api/*` → `http://backend:8080`
+- In local Docker: Next.js rewrites `/api/*` → `http://host.docker.internal:8080`
+- In local dev: Next.js rewrites `/api/*` → `http://localhost:8080`
+
+Server-side code (Prisma) uses `DATABASE_URL` directly to PostgreSQL.
+
+## Caddy Configuration
+
+Caddy handles:
+- HTTPS via Let's Encrypt (automatic)
+- `/api/*` → backend proxy
+- `/*` → Next.js frontend
+- Security headers
+
+Config in `Caddyfile`.

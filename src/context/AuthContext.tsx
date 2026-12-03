@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-const API_BASE = process.env.NEXT_PUBLIC_DOMAIN_NAME || 'http://localhost:8080';
+const API_BASE = process.env.NEXT_PUBLIC_DOMAIN_NAME;
 
 interface User {
   id: string;

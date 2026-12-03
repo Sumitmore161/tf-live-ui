@@ -4,8 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Bell, Calendar, Clock, MapPin, Ticket, ArrowRight } from "lucide-react"
-import { TravelPackage, EventType, StatusType } from "@/types/travelPackageType"
+import { Bell, Calendar, Clock, MapPin } from "lucide-react"
+import { Models } from "@/prisma/contract"
 import { IMAGES } from "@/constants/Images"
 
 const eventTypeIcons: Record<string, string> = {
@@ -17,12 +17,15 @@ const eventTypeIcons: Record<string, string> = {
 
 
 interface TravelPackageCardProps {
-    package: TravelPackage
+    package: Models.public_Event & { duration?: string }
 }
 
 export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardProps) {
     const [imageError, setImageError] = useState(false);
-    const Icon = pkg.ctaTitle === "Book Now" ? Ticket : Bell;
+
+    // Default CTA title since it's not in the Event model
+    const ctaTitle = "View Details";
+    const Icon = Bell;
 
     // Calculate date range from start_date and end_date
     const dateRange = `${new Date(pkg.start_date).toLocaleDateString('en-US', {
@@ -38,6 +41,9 @@ export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardPr
     const fallbackImage = IMAGES[pkg.category as keyof typeof IMAGES] || IMAGES.CONCERT;
     const imageSrc = (imageError || !pkg.image_url) ? fallbackImage : pkg.image_url;
 
+    // Convert Decimal to number for price display
+    const currentPrice = pkg.current_price ? Number(pkg.current_price) : null;
+
     return (
         <article className="group relative flex h-[442px] w-[300px] shrink-0 flex-col overflow-hidden rounded-xl bg-card transition-transform duration-300 hover:scale-[1.02]">
             {/* Image Container */}
@@ -52,15 +58,6 @@ export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardPr
                 />
                 {/* Gradient Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-card via-card/10 to-transparent" />
-
-                {/* Status Tag */}
-                {/* {pkg.status && (
-                    <span
-                        className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${statusStyles[pkg.status]}`}
-                    >
-                        {statusLabels[pkg.status]}
-                    </span>
-                )} */}
 
                 {/* Event Type Icon */}
                 <span className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-secondary/80 text-lg backdrop-blur-sm">
@@ -92,13 +89,13 @@ export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardPr
                 {/* Price and Duration */}
                 <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
                     <div>
-                        {pkg.current_price ? (
+                        {currentPrice ? (
                             <>
                                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
                                     From
                                 </p>
                                 <p className="text-lg font-bold text-primary">
-                                    ₹{pkg.current_price.toLocaleString("en-IN")}*
+                                    ₹{currentPrice.toLocaleString("en-IN")}*
                                 </p>
                             </>
                         ) : (
@@ -110,6 +107,7 @@ export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardPr
                             </Link>
                         )}
                     </div>
+                    {/* Duration not available in Event model, but can be passed optionally */}
                     {pkg.duration && (
                         <div className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5">
                             <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
@@ -125,7 +123,7 @@ export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardPr
                         className="w-full gap-2 border-primary/30 text-foreground hover:bg-primary hover:text-primary-foreground bg-transparent"
                     >
                         <Icon className="h-4 w-4" aria-hidden="true" />
-                        <span>{pkg.ctaTitle || "Notify Me"}</span>
+                        <span>{ctaTitle}</span>
                     </Button>
                 </Link>
             </div>

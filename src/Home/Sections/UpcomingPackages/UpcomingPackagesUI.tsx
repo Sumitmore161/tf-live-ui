@@ -2,7 +2,7 @@
 // Home/Sections/UpcomingPackages/index.tsx
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { UpcomingTravelCard, type TravelPackage } from "@/Home/components/";
+import { UpcomingTravelCard } from "@/Home/components/";
 import { Button } from "@/components/ui/button";
 import NoPackagesListed from "@/Home/components/NoPackagesListed";
 import { Models } from "@/prisma/contract";
@@ -52,9 +52,8 @@ export default function UpcomingTravel({ events }: UpcomingTravelProps) {
     .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime())
     .map((event) => ({
       ...event,
-      status: event.status || "high-demand",
-      ctaTitle: event.ctaTitle || "Book Now",
-      duration: event.duration || "4D / 3N",
+      // These fields don't exist in the Event model, provide defaults for UI compatibility
+      // The UpcomingTravelCard component will use its own defaults if these aren't provided
     }))
 
   const scroll = (direction: "left" | "right") => {
@@ -67,7 +66,7 @@ export default function UpcomingTravel({ events }: UpcomingTravelProps) {
   }
 
   if (displayPackages.length === 0) {
-    return <NoPackagesListed events={events} categories={categories} dateRange={{ from: oneMonthFromNow, to: twoMonthsFromNow }} allowedCategories={categories.filter((c) => c !== 'ALL')} headerText="Upcoming Event Packages" subtitleText="Be the first to know when these exclusive event-based travel packages open for booking." noPackagesMessage="No events available select another category" statusLabel="high-demand" />
+    return <NoPackagesListed events={events} categories={categories} dateRange={{ from: oneMonthFromNow, to: twoMonthsFromNow }} allowedCategories={categories.filter((c) => c !== 'ALL')} headerText="Upcoming Event Packages" subtitleText="Be the first to know when these exclusive event-based travel packages open for booking." noPackagesMessage="No events available select another category" />
   }
 
   return (

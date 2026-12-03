@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { UpcomingTravelCard } from "@/Home/components/";
-import { TravelPackage } from "@/types/travelPackageType";
 import { Button } from "@/components/ui/button";
 import { Models } from "@/prisma/contract";
 
@@ -50,10 +49,9 @@ export default function TravelForEvents({ events }: TravelForEventsProps) {
       const startDate = new Date(event.start_date);
       const isInDateRange = startDate >= today && startDate <= oneMonthFromNow;
 
-      // Category filter
-      const allowedCategories = ['RACING', 'SPORTS', 'CONCERT', 'THEATRE'];
+      // Category filter (uses dynamic categories from data)
       const matchesCategory = selectedCategory === 'ALL'
-        ? allowedCategories.includes(event.category)
+        ? true
         : event.category === selectedCategory;
 
       return isInDateRange && matchesCategory;
@@ -66,9 +64,7 @@ export default function TravelForEvents({ events }: TravelForEventsProps) {
 
       return {
         ...event,
-        status: event.status || "coming-soon",
-        ctaTitle: event.ctaTitle || "Book Now",
-        duration: event.duration || "4D / 3N",
+        dateRange
       };
     });
 

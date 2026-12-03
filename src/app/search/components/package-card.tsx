@@ -6,20 +6,10 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { PriceDisplay } from "@/app/packages/[id]/PriceDisplay"
-
-interface Package {
-  id: string
-  title: string
-  category: string
-  city: string
-  country: string
-  start_date: string
-  image_url?: string | null
-  current_price?: number
-}
+import { Models } from "@/prisma/contract"
 
 interface PackageCardProps {
-  pkg: Package
+  pkg: Models.public_Event
 }
 
 const categoryColors: Record<string, string> = {
@@ -28,15 +18,6 @@ const categoryColors: Record<string, string> = {
   Racing: "bg-orange-100 text-orange-700",
   Festival: "bg-blue-100 text-blue-700",
   Culture: "bg-amber-100 text-amber-700",
-}
-
-function formatDate(dateString: string): string {
-  const date = new Date(dateString)
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
 }
 
 function getTravelDateRange(startDate: string): string {
@@ -53,6 +34,9 @@ function getTravelDateRange(startDate: string): string {
 }
 
 export function PackageCard({ pkg }: PackageCardProps) {
+  // Convert Decimal to number for price display
+  const currentPrice = pkg.current_price ? Number(pkg.current_price) : 0;
+
   return (
     <div className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-200 hover:shadow-md sm:flex-row">
       {/* Image */}
@@ -95,7 +79,7 @@ export function PackageCard({ pkg }: PackageCardProps) {
 
         <div className="mt-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div className="w-full sm:w-auto pt-4">
-            <PriceDisplay price={pkg.current_price || 0} />
+            <PriceDisplay price={currentPrice} />
           </div>
           <Link href={`/packages/${pkg.id}`}>
             <Button className="w-full rounded-xl px-6 py-2.5 font-medium sm:w-auto">

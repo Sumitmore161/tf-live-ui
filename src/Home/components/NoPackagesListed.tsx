@@ -19,8 +19,6 @@ interface NoPackagesListedProps {
   subtitleText?: string;
   /** Custom message when no packages are available */
   noPackagesMessage?: string;
-  /** Custom status label (e.g. "coming-soon" or "high-demand") */
-  statusLabel?: string;
 }
 
 export default function NoPackagesListed({
@@ -31,7 +29,6 @@ export default function NoPackagesListed({
   headerText = "Travel For Events",
   subtitleText,
   noPackagesMessage,
-  statusLabel = "coming-soon",
 }: NoPackagesListedProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -67,9 +64,7 @@ export default function NoPackagesListed({
     })
     .map((event) => ({
       ...event,
-      status: event.status || statusLabel,
-      ctaTitle: event.ctaTitle || "Book Now",
-      duration: event.duration || "4D / 3N",
+      // These fields don't exist in the Event model, UpcomingTravelCard will use its own defaults
     }));
 
   const scroll = (direction: "left" | "right") => {

@@ -49,8 +49,9 @@ export default async function PackageDetailPage(props: PackagePageProps) {
                                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary uppercase">
                                     {pkg.category}
                                 </span>
+                                {/* Status not available in Event model, using default */}
                                 <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-foreground uppercase">
-                                    {pkg.status}
+                                    High Demand
                                 </span>
                             </div>
 
@@ -67,7 +68,14 @@ export default async function PackageDetailPage(props: PackagePageProps) {
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Clock className="h-5 w-5 text-primary" />
-                                    <span>{pkg.duration}</span>
+                                    <span>
+                                        {(() => {
+                                            const start = new Date(pkg.start_date);
+                                            const end = new Date(pkg.end_date);
+                                            const diffDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+                                            return `${diffDays}D / ${diffDays > 0 ? diffDays - 1 : 0}N`;
+                                        })()}
+                                    </span>
                                 </div>
                             </div>
 
@@ -92,12 +100,12 @@ export default async function PackageDetailPage(props: PackagePageProps) {
                     {/* Sidebar Booking Card */}
                     <div className="lg:col-span-1">
                         <div className="sticky top-6 rounded-xl bg-card border border-border p-6 shadow-lg">
-                            <PriceDisplay price={pkg.current_price || 0} />
+                            <PriceDisplay price={pkg.current_price ? Number(pkg.current_price) : 0} />
 
                             <div className="space-y-3">
                                 <BookNowButton
                                     packageTitle={pkg.title}
-                                    price={pkg.current_price || 0}
+                                    price={pkg.current_price ? Number(pkg.current_price) : 0}
                                     toCity={pkg.city}
                                     eventType={pkg.category}
                                     eventId={pkg.id}

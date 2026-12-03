@@ -6,7 +6,7 @@ import { MapPin, Users, CalendarDays, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 
 async function fetchItinerary(params: any) {
-  const BASE_URL = process.env.NEXT_PUBLIC_DOMAIN_NAME
+  const BASE_URL = process.env.NEXT_PUBLIC_DOMAIN_NAME || 'http://localhost:3000';
   try {
     const value = typeof params.value === 'string' ? JSON.parse(params.value) : params.value;
     const response = await fetch(`${BASE_URL}/api/ai/itinerary/json`, {

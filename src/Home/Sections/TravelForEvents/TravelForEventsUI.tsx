@@ -5,16 +5,28 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { UpcomingTravelCard } from "@/Home/components/";
 import { TravelPackage } from "@/types/travelPackageType";
 import { Button } from "@/components/ui/button";
+import { Models } from "@/prisma/contract";
 
 interface TravelForEventsProps {
-  events: TravelPackage[];
+  events: Models.public_Event[];
 }
+
+// Extract distinct categories from fetched events (auto-adapts to DB)
+const getDistinctCategories = (events: Models.public_Event[]) => {
+  const categories = new Set<string>();
+  events.forEach((event) => {
+    if (event.category) {
+      categories.add(event.category);
+    }
+  });
+  return ['ALL', ...Array.from(categories)];
+};
 
 export default function TravelForEvents({ events }: TravelForEventsProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
 
-  const categories = ['ALL', 'SPORTS', 'THEATRE', 'CONCERT', 'RACING'];
+  const categories = getDistinctCategories(events);
 
   const scroll = (direction: "left" | "right") => {
     if (!scrollContainerRef.current) return;
@@ -37,13 +49,13 @@ export default function TravelForEvents({ events }: TravelForEventsProps) {
       // Date range filter: start_date must be between today and 30 days from now
       const startDate = new Date(event.start_date);
       const isInDateRange = startDate >= today && startDate <= oneMonthFromNow;
-      
+
       // Category filter
       const allowedCategories = ['RACING', 'SPORTS', 'CONCERT', 'THEATRE'];
-      const matchesCategory = selectedCategory === 'ALL' 
+      const matchesCategory = selectedCategory === 'ALL'
         ? allowedCategories.includes(event.category)
         : event.category === selectedCategory;
-      
+
       return isInDateRange && matchesCategory;
     })
     .map((event) => {
@@ -59,8 +71,6 @@ export default function TravelForEvents({ events }: TravelForEventsProps) {
         duration: event.duration || "4D / 3N",
       };
     });
-
-  if (displayPackages.length === 0) return null;
 
   return (
     <section className="min-h-[60vh] bg-background px-4 mx-4 py-12 sm:px-6 lg:px-8">
@@ -114,7 +124,7 @@ export default function TravelForEvents({ events }: TravelForEventsProps) {
         </div>
 
         {/* Horizontal Scroll Grid */}
-        <div 
+        <div
           ref={scrollContainerRef}
           className="flex gap-6 overflow-x-auto py-8 px-4 sm:mx-0 sm:px-0 no-scrollbar snap-x snap-mandatory"
         >

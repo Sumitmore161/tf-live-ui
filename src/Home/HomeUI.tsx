@@ -11,9 +11,10 @@ import {
   TravelForEventsUI
 } from "@/Home/Sections"
 import { TravelPackage } from '@/types/travelPackageType'
+import { Models } from '@/prisma/contract';
 
 interface HomeUIProps {
-  events: TravelPackage[];
+  events: Models.public_Event[];
 }
 
 const HomeUI = ({ events }: HomeUIProps) => {

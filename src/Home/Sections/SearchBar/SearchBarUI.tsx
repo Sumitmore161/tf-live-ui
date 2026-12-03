@@ -5,8 +5,9 @@ import { Search, MapPin, Calendar, ChevronDown, AlertCircle } from 'lucide-react
 import { motion, AnimatePresence } from 'framer-motion'
 import { TravelPackage } from '@/Home/components'
 import { useRouter } from 'next/navigation'
+import { Models } from '@/prisma/contract'
 interface SearchBarProps {
-  events: TravelPackage[];
+  events: Models.public_Event[];
 }
 
 const SearchBar = ({events}: SearchBarProps) => {

@@ -1,10 +1,10 @@
 // app/search/page.tsx
 import { Suspense } from "react"
 import SearchResultsPage from "./search"
-import { getEvents } from "@/lib/data-service" // Assuming you fetch events here
+import { getEventsPrisma } from "@/lib/data-service" // Assuming you fetch events here
 
 export default async function Page() {
-  const events = await getEvents()
+  const events = await getEventsPrisma()
 
   return (
     // The Suspense boundary catches the "reading from URL" logic

@@ -4,19 +4,19 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
-    "Event": {
-      "model": "Event",
-      "namespace": "public"
-    },
-    "EventPackage": {
+    "event_packages": {
       "model": "EventPackage",
       "namespace": "public"
     },
-    "TravelRequest": {
+    "events": {
+      "model": "Event",
+      "namespace": "public"
+    },
+    "travel_requests": {
       "model": "TravelRequest",
       "namespace": "public"
     },
-    "User": {
+    "users": {
       "model": "User",
       "namespace": "public"
     }
@@ -51,10 +51,10 @@
               "created_at": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
+                  "codecId": "pg/timestamp-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -138,10 +138,10 @@
               "updated_at": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
+                  "codecId": "pg/timestamp-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -160,7 +160,23 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "eventPackages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "event_id"
+                  ]
+                },
+                "to": {
+                  "model": "EventPackage",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "category": {
@@ -219,7 +235,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "Event"
+              "table": "events"
             }
           },
           "EventPackage": {
@@ -227,10 +243,10 @@
               "created_at": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
+                  "codecId": "pg/timestamp-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -330,7 +346,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "EventPackage"
+              "table": "event_packages"
             }
           },
           "TravelRequest": {
@@ -345,10 +361,10 @@
               "created_at": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
+                  "codecId": "pg/timestamp-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -464,7 +480,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "TravelRequest"
+              "table": "travel_requests"
             }
           },
           "User": {
@@ -515,7 +531,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "User"
+              "table": "users"
             }
           }
         }
@@ -527,7 +543,99 @@
       "public": {
         "entries": {
           "table": {
-            "Event": {
+            "event_packages": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "event_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "flight_price_estimate": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true
+                },
+                "hotel_price_estimate": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nights": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "total_package_price": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "event_packages_event_id_idx_a0568112"
+                  },
+                  "source": {
+                    "columns": [
+                      "event_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "event_packages"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "events"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "event_id"
+                  ],
+                  "name": "event_packages_event_id_idx_a0568112",
+                  "prefix": "event_packages_event_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "events": {
               "columns": {
                 "category": {
                   "codecId": "pg/text@1",
@@ -545,15 +653,15 @@
                   "nullable": false
                 },
                 "created_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "currency": {
@@ -612,11 +720,11 @@
                   "nullable": false
                 },
                 "updated_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "venue": {
@@ -639,99 +747,7 @@
               },
               "uniques": []
             },
-            "EventPackage": {
-              "columns": {
-                "created_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "currency": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "event_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "flight_price_estimate": {
-                  "codecId": "pg/numeric@1",
-                  "dataType": "pg/numeric",
-                  "nullable": true
-                },
-                "hotel_price_estimate": {
-                  "codecId": "pg/numeric@1",
-                  "dataType": "pg/numeric",
-                  "nullable": true
-                },
-                "id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
-                "nights": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "total_package_price": {
-                  "codecId": "pg/numeric@1",
-                  "dataType": "pg/numeric",
-                  "nullable": true
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "EventPackage_event_id_idx_a0568112"
-                  },
-                  "source": {
-                    "columns": [
-                      "event_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "EventPackage"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Event"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "event_id"
-                  ],
-                  "name": "EventPackage_event_id_idx_a0568112",
-                  "prefix": "EventPackage_event_id_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "TravelRequest": {
+            "travel_requests": {
               "columns": {
                 "confirmed": {
                   "codecId": "pg/bool@1",
@@ -739,15 +755,15 @@
                   "nullable": true
                 },
                 "created_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "currency": {
@@ -814,7 +830,7 @@
               },
               "uniques": []
             },
-            "User": {
+            "users": {
               "columns": {
                 "email": {
                   "codecId": "pg/text@1",
@@ -858,10 +874,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9297cffff7306206232913134566d2b9857531b52df39679e79bcaea7061d333"
+    "storageHash": "0fb75aefbd4ed6ebfff9134e1902771e1e29891d9af3391186b17da81e2477cc"
   },
   "execution": {
-    "executionHash": "e940b35b553a44cf2347c4d84f997fb14f2e9a39ae53a2cfaf718fa9d1c8046e",
+    "executionHash": "2ed4cb47edba2c05fe8e96660d87edc443a8bb639de3c0dc645028a39d37e248",
     "mutations": {
       "defaults": [
         {
@@ -870,7 +886,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "Event",
+            "entry": "events",
             "field": "id",
             "namespace": "public"
           }
@@ -881,7 +897,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "User",
+            "entry": "users",
             "field": "id",
             "namespace": "public"
           }

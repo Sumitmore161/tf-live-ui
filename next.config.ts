@@ -25,7 +25,15 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
-    
+  },
+
+  async rewrites() {
+    return [
+      {
+        source: "/api/ai/itinerary/json",
+        destination: "http://localhost:8080/",
+      },
+    ];
   },
 };
 

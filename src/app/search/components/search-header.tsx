@@ -138,7 +138,11 @@ export function SearchHeader({
                     onClick={() => onDateChange(date)}
                     className="rounded-lg"
                   >
-                    {date}
+                    {new Date(date).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    })}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>

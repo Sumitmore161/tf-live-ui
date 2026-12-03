@@ -1,32 +1,32 @@
-"use client"
-
-/**
- * Parent Integration Example:
- * In app/page.tsx:
- * 
- * import { getEvents } from "@/lib/data-service";
- * import UpcomingTravel from "@/Home/Sections/UpcomingPackages/UpcomingPackagesUI";
- * 
- * export default async function Home() {
- *   const events = await getEvents();
- *   return <UpcomingTravel events={events} />;
- * }
- */
-
-import { useRef, useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { UpcomingTravelCard, type TravelPackage } from "@/Home/components/"
-import { Button } from "@/components/ui/button"
+"use client";
+// Home/Sections/UpcomingPackages/index.tsx
+import { useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { UpcomingTravelCard, type TravelPackage } from "@/Home/components/";
+import { Button } from "@/components/ui/button";
+import NoPackagesListed from "@/Home/components/NoPackagesListed";
+import { Models } from "@/prisma/contract";
 
 interface UpcomingTravelProps {
-  events: TravelPackage[]
+  events: Models.public_Event[]
+}
+
+// Extract distinct categories from fetched events (auto-adapts to DB)
+const getDistinctCategories = (events: Models.public_Event[]) => {
+  const categories = new Set<string>()
+  events.forEach((event) => {
+    if (event.category) {
+      categories.add(event.category)
+    }
+  })
+  return ['ALL', ...Array.from(categories)]
 }
 
 export default function UpcomingTravel({ events }: UpcomingTravelProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
 
-  const categories = ['ALL', 'SPORTS', 'THEATRE', 'CONCERT', 'RACING']
+  const categories = getDistinctCategories(events)
 
   // Date filtering logic
   const today = new Date()
@@ -40,13 +40,13 @@ export default function UpcomingTravel({ events }: UpcomingTravelProps) {
     .filter((event) => {
       const startDate = new Date(event.start_date)
       const isInDateRange = startDate >= oneMonthFromNow && startDate <= twoMonthsFromNow
-      
-      // Category filter
-      const allowedCategories = ['RACING', 'SPORTS', 'CONCERT', 'THEATRE']
-      const matchesCategory = selectedCategory === 'ALL' 
+
+      // Category filter - dynamic allowed categories from DB
+      const allowedCategories = categories.filter(c => c !== 'ALL')
+      const matchesCategory = selectedCategory === 'ALL'
         ? allowedCategories.includes(event.category)
         : event.category === selectedCategory
-      
+
       return isInDateRange && matchesCategory
     })
     .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime())
@@ -64,6 +64,10 @@ export default function UpcomingTravel({ events }: UpcomingTravelProps) {
       left: direction === "left" ? -scrollAmount : scrollAmount,
       behavior: "smooth",
     })
+  }
+
+  if (displayPackages.length === 0) {
+    return <NoPackagesListed events={events} categories={categories} dateRange={{ from: oneMonthFromNow, to: twoMonthsFromNow }} allowedCategories={categories.filter((c) => c !== 'ALL')} headerText="Upcoming Event Packages" subtitleText="Be the first to know when these exclusive event-based travel packages open for booking." noPackagesMessage="No events available select another category" statusLabel="high-demand" />
   }
 
   return (

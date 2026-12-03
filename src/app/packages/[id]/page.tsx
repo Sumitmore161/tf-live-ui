@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Calendar, MapPin, Clock, CheckCircle } from "lucide-react";
-import { getEvents } from "@/lib/data-service";
+import { getEventsPrisma } from "@/lib/data-service";
 import { BookNowButton } from "@/Home/components/Booking/BookNowButton";
 import { AuthenticatedItinerary } from "./AuthenticatedItinerary";
 import { BackButton } from "./BackButton";
@@ -14,7 +14,7 @@ interface PackagePageProps {
 
 export default async function PackageDetailPage(props: PackagePageProps) {
     
-    const events = await getEvents();
+    const events = await getEventsPrisma();
     const params = await props.params;
 
     const pkg = events.find((p) => p.id === params.id);

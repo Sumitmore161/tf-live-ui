@@ -1,58 +1,67 @@
 // use prisma-8
-// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 
 model Event {
-  id          String    @id @onCreate(uuid())
-  category    String
-  city        String
-  country     String
-  created_at  DateTime  @default(now())
-  currency    String
+  id             String   @id @onCreate(uuid())
+  category       String
+  city           String
+  country        String
+  created_at     DateTime(storage: timestamp, precision: 6) @default(now())
+  currency       String
   current_price  Decimal?
-  description String?
-  end_date    Date
-  external_id String
-  image_url   String?
-  original_price  Decimal?
-  source      String
-  start_date  Date
-  title       String
-  updated_at  DateTime?
-  venue       String?
-  view_count  Int
+  description    String?
+  end_date       Date
+  external_id    String
+  image_url      String?
+  original_price Decimal?
+  source         String
+  start_date     Date
+  title          String
+  updated_at     DateTime(storage: timestamp, precision: 6)?
+  venue          String?
+  view_count     Int
+
+  eventPackages EventPackage[]
+
+  @@map("events")
 }
 
 model EventPackage {
-  id            Int       @id @default(autoincrement())
-  event_id      String
-  created_at    DateTime  @default(now())
-  currency      String
-  flight_price_estimate  Decimal?
-  hotel_price_estimate   Decimal?
-  nights        Int
-  total_package_price  Decimal?
+  id                    Int      @id @default(autoincrement())
+  event_id              String
+  created_at            DateTime(storage: timestamp, precision: 6) @default(now())
+  currency              String
+  flight_price_estimate Decimal?
+  hotel_price_estimate  Decimal?
+  nights                Int
+  total_package_price   Decimal?
 
   event Event @relation(fields: [event_id], references: [id])
+
+  @@map("event_packages")
 }
 
 model TravelRequest {
-  id          Int       @id @default(autoincrement())
-  confirmed   Boolean?
-  created_at  DateTime  @default(now())
-  currency    String?
-  days        Int?
-  email       String?
-  event_type  String?
-  from_city   String?
-  name        String?
-  phone       String?
-  to_city     String?
-  travelers   Int?
+  id         Int      @id @default(autoincrement())
+  confirmed  Boolean?
+  created_at DateTime(storage: timestamp, precision: 6) @default(now())
+  currency   String?
+  days       Int?
+  email      String?
+  event_type String?
+  from_city  String?
+  name       String?
+  phone      String?
+  to_city    String?
+  travelers  Int?
+
+  @@map("travel_requests")
 }
 
 model User {
-  id       String    @id @onCreate(uuid())
-  email    String    @unique
+  id       String  @id @onCreate(uuid())
+  email    String  @unique
   name     String?
   password String
+
+  @@map("users")
 }

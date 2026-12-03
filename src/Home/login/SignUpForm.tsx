@@ -14,12 +14,11 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { supabase } from "@/lib/supabase"; 
+import { useAuth } from "@/context/AuthContext";
 
 const signUpSchema = z.object({
+  name: z.string().min(2, { message: "Name must be at least 2 characters" }),
   email: z.string().email({ message: "Invalid email address" }),
-  // Added City validation
-  city: z.string().min(2, { message: "City must be at least 2 characters" }),
   password: z.string().min(6, { message: "Password must be at least 6 characters" }),
   confirmPassword: z.string().min(6, { message: "Please confirm your password" }),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -30,34 +29,26 @@ const signUpSchema = z.object({
 export function SignUpForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const { signUp } = useAuth();
 
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { 
-        email: "", 
-        city: "", // Initialize city
-        password: "", 
-        confirmPassword: "" 
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
     },
   });
 
   async function onSubmit(values: z.infer<typeof signUpSchema>) {
     setServerError(null);
-    const { data, error } = await supabase.auth.signUp({
-      email: values.email,
-      password: values.password,
-      // Store the city in user_metadata
-      options: {
-        data: {
-          city: values.city,
-        },
-      },
-    });
-
-    if (error) {
-      setServerError(error.message);
-    } else {
+    try {
+      await signUp(values.name, values.email, values.password);
       setIsSuccess(true);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Signup failed";
+      setServerError(message);
     }
   }
 
@@ -65,7 +56,7 @@ export function SignUpForm() {
     return (
       <div className="text-center p-6 bg-green-50 rounded-lg">
         <h3 className="text-lg font-semibold text-green-600">Account created!</h3>
-        <p className="text-sm text-gray-600 mt-2">Check your email for a confirmation link.</p>
+        <p className="text-sm text-gray-600 mt-2">You can now log in.</p>
       </div>
     );
   }
@@ -74,20 +65,19 @@ export function SignUpForm() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {serverError && <div className="p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md">{serverError}</div>}
-        
-        <FormField control={form.control} name="email" render={({ field }) => (
+
+        <FormField control={form.control} name="name" render={({ field }) => (
           <FormItem>
-            <FormLabel>Email</FormLabel>
-            <FormControl><Input placeholder="traveler@example.com" {...field} /></FormControl>
+            <FormLabel>Full Name</FormLabel>
+            <FormControl><Input placeholder="e.g. Sumit More" {...field} /></FormControl>
             <FormMessage />
           </FormItem>
         )} />
 
-        {/* --- NEW CITY FIELD --- */}
-        <FormField control={form.control} name="city" render={({ field }) => (
+        <FormField control={form.control} name="email" render={({ field }) => (
           <FormItem>
-            <FormLabel>City</FormLabel>
-            <FormControl><Input placeholder="e.g. New York" {...field} /></FormControl>
+            <FormLabel>Email</FormLabel>
+            <FormControl><Input placeholder="traveler@example.com" {...field} /></FormControl>
             <FormMessage />
           </FormItem>
         )} />

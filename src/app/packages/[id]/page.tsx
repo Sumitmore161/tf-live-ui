@@ -100,6 +100,7 @@ export default async function PackageDetailPage(props: PackagePageProps) {
                                     price={pkg.current_price || 0}
                                     toCity={pkg.city}
                                     eventType={pkg.category}
+                                    eventId={pkg.id}
                                 />
                                 <AuthenticatedItinerary toCity={pkg.city} eventType={pkg.category}/>
                             </div>  

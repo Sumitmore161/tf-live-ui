@@ -12,9 +12,16 @@ interface BookNowButtonProps {
   price: number;
   toCity: string;
   eventType: string;
+  eventId: string;
 }
 
-export const BookNowButton = ({ packageTitle, price, toCity, eventType }: BookNowButtonProps) => {
+export const BookNowButton = ({
+  packageTitle,
+  price,
+  toCity,
+  eventType,
+  eventId
+}: BookNowButtonProps) => {
   const { isAuthenticated } = useAuth();
   
   // 2. State for both modals
@@ -56,6 +63,7 @@ export const BookNowButton = ({ packageTitle, price, toCity, eventType }: BookNo
         price={price}
         toCity={toCity}
         eventType={eventType}
+        eventId={eventId}
       />
     </>
   );

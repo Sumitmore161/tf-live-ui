@@ -5,26 +5,45 @@ import Link from 'next/link'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { CalendarDays, MapPin, Users, DollarSign, Loader2 } from "lucide-react"
-import { supabase } from '@/lib/supabase'
+import { MapPin, Users, CalendarDays, DollarSign, Loader2 } from "lucide-react"
 import { useAuth } from '@/context/AuthContext'
 
-interface Booking {
+interface Event {
   id: string
-  created_at: string
-  user_id: string
-  event_id: string
-  event_title: string
-  from_city: string
-  to_city: string
-  travelers: number
-  total_price: number
-  status: 'pending' | 'confirmed' | 'cancelled'
-  payment_id: string | null
+  externalId: string
+  source: string
+  category: string
+  title: string
+  city: string
+  country: string
+  venue: string | null
+  imageUrl: string | null
+  startDate: number[]
+  endDate: number[]
+  currentPrice: number
+  eventPackage: unknown
 }
 
+interface TravelRequest {
+  id: string
+  name: string
+  email: string
+  phone: string
+  fromCity: string
+  toCity: string
+  days: number
+  travelers: number
+  estimatedPrice: number
+  currency: string
+  confirmed: boolean
+  createdAt: number[]
+  event: Event
+}
+
+const API_BASE = process.env.NEXT_PUBLIC_DOMAIN_NAME || 'http://localhost:8080'
+
 export default function MyBookingsPage() {
-  const [bookings, setBookings] = useState<Booking[]>([])
+  const [bookings, setBookings] = useState<TravelRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { user } = useAuth()
@@ -44,14 +63,16 @@ export default function MyBookingsPage() {
         return
       }
 
-      const { data, error: fetchError } = await supabase
-        .from('travel_requests')
-        .select('*')
-        .eq('email', user.email)
-        .order('created_at', { ascending: false })
+      const token = localStorage.getItem('token')
+      const res = await fetch(`${API_BASE}/api/user/bookings`, {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      })
 
-      if (fetchError) throw fetchError
+      if (!res.ok) throw new Error('Failed to fetch bookings')
 
+      const data: TravelRequest[] = await res.json()
       setBookings(data || [])
     } catch (err) {
       console.error('Error fetching bookings:', err)
@@ -60,26 +81,19 @@ export default function MyBookingsPage() {
       setLoading(false)
     }
   }
-  
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'confirmed':
-        return 'bg-green-100 text-green-800 hover:bg-green-100'
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100'
-      case 'cancelled':
-        return 'bg-red-100 text-red-800 hover:bg-red-100'
-      default:
-        return 'bg-gray-100 text-gray-800 hover:bg-gray-100'
-    }
+
+  const getStatusColor = (confirmed: boolean) => {
+    return confirmed
+      ? 'bg-green-100 text-green-800 hover:bg-green-100'
+      : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100'
   }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 0,
+    }).format(price)
   }
 
   if (loading) {
@@ -139,51 +153,39 @@ export default function MyBookingsPage() {
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <CardTitle className="text-lg font-semibold text-[#2D3142] line-clamp-2">
-                    {booking.event_title}
+                    {booking.event.title}
                   </CardTitle>
-                  <Badge className={getStatusColor(booking.status)}>
-                    {booking.status}
+                  <Badge className={getStatusColor(booking.confirmed)}>
+                    {booking.confirmed ? 'Confirmed' : 'Pending'}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center text-sm text-gray-600">
                   <MapPin className="h-4 w-4 mr-2 text-[#F17235]" />
-                  <span>{booking.from_city} → {booking.to_city}</span>
+                  <span>{booking.fromCity} → {booking.toCity}</span>
                 </div>
-                
+
                 <div className="flex items-center text-sm text-gray-600">
                   <CalendarDays className="h-4 w-4 mr-2 text-[#F17235]" />
-                  <span>Booked on {formatDate(booking.created_at)}</span>
+                  <span>{booking.days} Day Plan</span>
                 </div>
-                
+
                 <div className="flex items-center text-sm text-gray-600">
                   <Users className="h-4 w-4 mr-2 text-[#F17235]" />
                   <span>{booking.travelers} {booking.travelers === 1 ? 'Traveler' : 'Travelers'}</span>
                 </div>
-                
-                {booking.total_price && booking.total_price > 0 ? (
-                  <div className="flex items-center text-sm font-semibold text-[#2D3142] pt-2 border-t">
-                    <DollarSign className="h-4 w-4 mr-1 text-[#F17235]" />
-                    <span>${booking.total_price}</span>
-                  </div>
-                ) : (
-                  <div className="pt-2 border-t">
-                    <Button 
-                      variant="outline" 
-                      className="w-full text-[#F17235] border-[#F17235] hover:bg-[#F17235] hover:text-white" 
-                      asChild
-                    >
-                      <Link href="/contact-us">Contact for Price</Link>
-                    </Button>
-                  </div>
-                )}
 
-                <Button 
-                  className="w-full mt-4 bg-[#F17235] hover:bg-[#e05d20]" 
+                <div className="flex items-center text-sm font-semibold text-[#2D3142] pt-2 border-t">
+                  <DollarSign className="h-4 w-4 mr-1 text-[#F17235]" />
+                  <span>{formatPrice(booking.estimatedPrice)}</span>
+                </div>
+
+                <Button
+                  className="w-full mt-4 bg-[#F17235] hover:bg-[#e05d20]"
                   asChild
                 >
-                  <Link href={`/packages/${booking.event_id}`}>View Details</Link>
+                  <Link href={`/packages/${booking.event.id}`}>View Details</Link>
                 </Button>
               </CardContent>
             </Card>

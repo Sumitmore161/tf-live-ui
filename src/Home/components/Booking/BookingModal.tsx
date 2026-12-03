@@ -16,15 +16,17 @@ interface BookingModalProps {
   price: number;
   toCity: string;
   eventType: string;
+  eventId: string;
 }
 
-export const BookingModal = ({ 
-  isOpen, 
-  onOpenChange, 
-  packageTitle, 
+export const BookingModal = ({
+  isOpen,
+  onOpenChange,
+  packageTitle,
   price,
   toCity,
-  eventType
+  eventType,
+  eventId
 }: BookingModalProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -34,13 +36,14 @@ export const BookingModal = ({
             Complete your Booking
           </DialogTitle>
         </DialogHeader>
-        
-        <BookingForm 
-          packageTitle={packageTitle} 
-          price={price} 
+
+        <BookingForm
+          packageTitle={packageTitle}
+          price={price}
           toCity={toCity}
           eventType={eventType}
-          onCancel={() => onOpenChange(false)} 
+          eventId={eventId}
+          onCancel={() => onOpenChange(false)}
         />
       </DialogContent>
     </Dialog>

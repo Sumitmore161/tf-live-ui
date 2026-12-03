@@ -20,6 +20,12 @@ export const getEvents = cache(async (): Promise<TravelPackage[]> => {
   return data as TravelPackage[];
 })
 
+export const getBookings = cache(async (): Promise<Models.public_TravelRequest[]> => {
+  console.log("🔥 This log will only appear ONCE per page load");
+
+  const data = await db.orm.public.TravelRequest.all();
+  return data as Models.public_TravelRequest[];
+})
 /**
  * Fetch events using Prisma ORM from local PostgreSQL
  * Connection: postgresql://sumit:sumit@localhost:5432/travel_db

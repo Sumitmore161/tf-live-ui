@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0fb75aefbd4ed6ebfff9134e1902771e1e29891d9af3391186b17da81e2477cc'>;
+  StorageHashBase<'5bab10edf4edd7f339717b7acd8565ce6d74a10181a16bea02c8e19eb288e60c'>;
 export type ExecutionHash =
   ExecutionHashBase<'2ed4cb47edba2c05fe8e96660d87edc443a8bb639de3c0dc645028a39d37e248'>;
 export type ProfileHash =
@@ -344,6 +344,7 @@ export namespace Models {
     currency: FieldOutputTypes['public']['TravelRequest']['currency'];
     days: FieldOutputTypes['public']['TravelRequest']['days'];
     email: FieldOutputTypes['public']['TravelRequest']['email'];
+    estimated_price: FieldOutputTypes['public']['TravelRequest']['estimated_price'];
     event_type: FieldOutputTypes['public']['TravelRequest']['event_type'];
     from_city: FieldOutputTypes['public']['TravelRequest']['from_city'];
     id: FieldOutputTypes['public']['TravelRequest']['id'];
@@ -621,6 +622,12 @@ type ContractBase = Omit<
                 readonly email: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly estimated_price: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/unboundedint@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -949,6 +956,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly estimated_price: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/unboundedint@1' };
+              };
               readonly event_type: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -988,6 +999,7 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly days: { readonly column: 'days' };
                 readonly email: { readonly column: 'email' };
+                readonly estimated_price: { readonly column: 'estimated_price' };
                 readonly event_type: { readonly column: 'event_type' };
                 readonly from_city: { readonly column: 'from_city' };
                 readonly id: { readonly column: 'id' };

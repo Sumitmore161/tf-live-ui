@@ -41,14 +41,14 @@ interface BookingFormProps {
     price: number;
     toCity: string;
     eventType: string;
+    eventId: string;
     onCancel: () => void;
 }
 
-export function BookingForm({ packageTitle, price, toCity, eventType, onCancel }: BookingFormProps) {
+export function BookingForm({ packageTitle, price, toCity, eventType, eventId, onCancel }: BookingFormProps) {
     const { user } = useAuth();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-    const [estimatedPrice, setEstimatedPrice] = useState(0);
     const [userEmail, setUserEmail] = useState("");
     const BASE_URL = process.env.NEXT_PUBLIC_DOMAIN_NAME;
     const form = useForm({
@@ -69,56 +69,34 @@ export function BookingForm({ packageTitle, price, toCity, eventType, onCancel }
         }
     }, [user, form]);
 
-    // Two-step booking submission
     async function onSubmit(values: BookingFormValues) {
         setIsSubmitting(true);
 
         try {
-            // Step 1: Call itinerary API to get estimated price
-            const itineraryResponse = await fetch(`${BASE_URL}/api/ai/itinerary/json`, {
+            const token = localStorage.getItem("token");
+            const bookingResponse = await fetch(`${BASE_URL}/api/user/bookings`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
                 body: JSON.stringify({
+                    eventId,
+                    name: values.name,
+                    email: values.email,
+                    phone: values.phone,
                     fromCity: values.fromCity,
                     toCity: toCity,
                     days: Number(values.days),
                     travelers: Number(values.travelers),
-                    eventType: eventType,
                 }),
             });
-
-            if (!itineraryResponse.ok) {
-                throw new Error("Failed to fetch itinerary");
-            }
-
-            const itineraryData = await itineraryResponse.json();
-            const estimatedPrice = itineraryData.summary.grandTotal;
-
-            // Step 2: Submit booking with estimated price
-            const bookingResponse = await fetch(
-                `${BASE_URL}/api/user/submit?estimatedPrice=${estimatedPrice}`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        name: values.name,
-                        email: values.email,
-                        phone: values.phone,
-                        fromCity: values.fromCity,
-                        toCity: toCity,
-                        days: Number(values.days),
-                        travelers: Number(values.travelers),
-                        eventType: eventType,
-                    }),
-                }
-            );
 
             if (!bookingResponse.ok) {
                 throw new Error("Failed to submit booking");
             }
 
             // Success!
-            setEstimatedPrice(estimatedPrice);
             setUserEmail(values.email);
             setShowSuccessDialog(true);
             setIsSubmitting(false);
@@ -276,7 +254,7 @@ export function BookingForm({ packageTitle, price, toCity, eventType, onCancel }
                             <div className="flex justify-between items-center">
                                 <span className="text-sm text-gray-600">Estimated Price:</span>
                                 <span className="text-xl font-bold text-green-600">
-                                    ₹{estimatedPrice.toLocaleString()}
+                                    ₹{price.toLocaleString()}
                                 </span>
                             </div>
                             <div className="flex justify-between items-center">

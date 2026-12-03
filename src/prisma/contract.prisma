@@ -47,6 +47,7 @@ model TravelRequest {
   currency   String?
   days       Int?
   email      String?
+  estimated_price NumericBigInt?
   event_type String?
   from_city  String?
   name       String?

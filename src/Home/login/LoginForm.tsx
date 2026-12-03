@@ -14,8 +14,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-// 1. Import your supabase client
-import { supabase } from "@/lib/supabase"; 
+import { useAuth } from "@/context/AuthContext";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),
@@ -24,6 +23,7 @@ const loginSchema = z.object({
 
 export function LoginForm() {
   const [serverError, setServerError] = useState<string | null>(null);
+  const { signIn } = useAuth();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -32,20 +32,12 @@ export function LoginForm() {
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     setServerError(null);
-    
-    // 2. Use Supabase to sign in
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: values.email,
-      password: values.password,
-    });
-
-    if (error) {
-      // 3. Handle Supabase errors (e.g., "Invalid login credentials")
-      setServerError(error.message);
-    } else {
-      console.log("Login successful:", data.user);
-      // Your AuthContext listener handles the state update automatically!
-      // You could optionally redirect here using useRouter() if this is a full page
+    try {
+      await signIn(values.email, values.password);
+      // AuthContext state update handles the UI (Header hides the modal)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Login failed";
+      setServerError(message);
     }
   }
 
@@ -57,7 +49,7 @@ export function LoginForm() {
             {serverError}
           </div>
         )}
-        
+
         <FormField
           control={form.control}
           name="email"
@@ -86,9 +78,9 @@ export function LoginForm() {
           )}
         />
 
-        <Button 
-          type="submit" 
-          className="w-full bg-[#F17235] hover:bg-[#d9622d] transition-colors" 
+        <Button
+          type="submit"
+          className="w-full bg-[#F17235] hover:bg-[#d9622d] transition-colors"
           disabled={form.formState.isSubmitting}
         >
           {form.formState.isSubmitting ? "Signing in..." : "Login"}

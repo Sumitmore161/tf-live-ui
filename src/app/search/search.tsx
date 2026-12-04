@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react"
 import { EmptyState, PackageCard, SearchHeader, FilterSidebar } from "./components"
-import { TravelPackage } from "@/types/travelPackageType"
 import { useSearchParams } from 'next/navigation' 
 import { Models } from "@/prisma/contract"
 // Helper to format date for display (travel dates are 1-2 days before event)

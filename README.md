@@ -10,7 +10,7 @@ docker network create tf-live-network
 
 # Copy .env.example to .env.local and fill in values
 cp .env.example .env.local
-# Edit .env.local with Supabase credentials
+# Edit .env.local with the required database settings
 
 # Start frontend only (connects to backend via host.docker.internal)
 docker compose up --build
@@ -36,7 +36,7 @@ docker network create tf-live-network
 
 # Copy .env.example to .env and fill in values
 cp .env.example .env
-# Edit .env with DOMAIN, Supabase credentials, and DB_PASSWORD
+# Edit .env with DOMAIN and DB_PASSWORD
 ```
 
 ### Deploy
@@ -81,8 +81,6 @@ docker run --rm -v tf-live-ui_caddy_data:/data -v $(pwd):/backup alpine \
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `NEXT_PUBLIC_DOMAIN_NAME` | Backend URL for browser calls | `https://sumit.duckdns.org` |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | `https://xxx.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key | `sb_publishable_...` |
 | `BACKEND_URL` | Internal backend URL for rewrites | `http://backend:8080` |
 
 ### Runtime (in .env, not baked into image)
@@ -123,7 +121,6 @@ docker compose up --build
 - React 19.2.3
 - TypeScript
 - Prisma 8 ORM (`@prisma/orm-postgres`)
-- Supabase (`@supabase/supabase-js`)
 - Tailwind CSS 4
 - Radix UI
 - Node 24 (Docker)
@@ -142,7 +139,7 @@ src/
 │   ├── ui/               # Base UI components
 │   └── Home/             # Home page sections
 ├── context/              # React context (Auth)
-├── lib/                  # Utilities (Supabase, Prisma)
+├── lib/                  # Utilities (Prisma)
 ├── prisma/               # Prisma ORM contract
 │   ├── contract.prisma   # Schema
 │   ├── contract.json     # Emitted contract

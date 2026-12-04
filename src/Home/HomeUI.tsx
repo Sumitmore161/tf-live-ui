@@ -10,7 +10,6 @@ import {
   WhyTravelWithUs,
   TravelForEventsUI
 } from "@/Home/Sections"
-import { TravelPackage } from '@/types/travelPackageType'
 import { Models } from '@/prisma/contract';
 
 interface HomeUIProps {

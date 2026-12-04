@@ -5,8 +5,6 @@ services:
       dockerfile: Dockerfile
       args:
         - NEXT_PUBLIC_DOMAIN_NAME=https://${DOMAIN}
-        - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
-        - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
         - BACKEND_URL=http://backend:8080
     container_name: tf-live-frontend
     environment:

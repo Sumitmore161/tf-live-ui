@@ -1,11 +1,11 @@
 // app/page.tsx
-import { supabase } from '@/lib/supabase';
+export const dynamic = "force-dynamic";
 import HomeUI from '@/Home/HomeUI';
-import {getEvents, getEventsPrisma} from '@/lib/data-service';
+import { getEvents } from '@/lib/data-service';
 
 export default async function Page() {
-  // Fetch events from Supabase
-  const events = await getEventsPrisma();
+  // Fetch events from Prisma ORM (local PostgreSQL)
+  const events = await getEvents();
   // Pass the data to your UI component
   return <HomeUI events={events || []} />;
 }

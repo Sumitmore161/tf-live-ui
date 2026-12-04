@@ -42,7 +42,7 @@ export default function TravelForEvents({ events }: TravelForEventsProps) {
   oneMonthFromNow.setDate(today.getDate() + 30);
 
   // 1. Filter: Based on date range (today to 30 days) and selected category
-  // 2. Map: Convert Supabase fields to UI-friendly fields
+  // 2. Map: Add display-only date formatting
   const displayPackages = events
     .filter((event) => {
       // Date range filter: start_date must be between today and 30 days from now

@@ -1,5 +1,6 @@
 # Build stage
 FROM node:24-alpine AS builder
+
 WORKDIR /app
 
 # Install dependencies for Prisma
@@ -10,42 +11,42 @@ COPY package*.json ./
 COPY prisma.config.ts ./
 COPY src/prisma ./src/prisma
 
-# Install all dependencies (including dev for build)
+# Install dependencies
 RUN npm ci
 
-# Generate Prisma client (no database connection needed)
+# Generate Prisma client
 RUN npx prisma contract emit
 
-# Copy rest of source
+# Copy remaining source code
 COPY . .
+
+# Pass these build args through so Next.js can inline the public URL and use the backend rewrite target.
+ARG NEXT_PUBLIC_DOMAIN_NAME=http://localhost:8080
+ARG BACKEND_URL=http://localhost:8080
 
 # Build Next.js
 RUN npm run build
 
+
 # Runtime stage
 FROM node:24-alpine AS runner
+
 WORKDIR /app
 
-# Create non-root user
-RUN addgroup -g 1000 -S nextjs && \
-    adduser -u 1000 -S nextjs -G nextjs
-
-# Copy standalone output
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-
-# Copy Prisma generated files for runtime
-COPY --from=builder /app/src/prisma ./src/prisma
-
-# Change ownership
-RUN chown -R nextjs:nextjs /app
-
-USER nextjs
-
-EXPOSE 3000
-
+ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
+
+# Use the existing non-root node user
+COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+
+# Copy Prisma generated files
+COPY --from=builder --chown=node:node /app/src/prisma ./src/prisma
+
+USER node
+
+EXPOSE 3000
 
 CMD ["node", "server.js"]

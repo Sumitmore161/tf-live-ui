@@ -1,10 +1,11 @@
 // app/search/page.tsx
+export const dynamic = "force-dynamic";
 import { Suspense } from "react"
 import SearchResultsPage from "./search"
-import { getEventsPrisma } from "@/lib/data-service" // Assuming you fetch events here
+import { getEvents } from "@/lib/data-service"
 
 export default async function Page() {
-  const events = await getEventsPrisma()
+  const events = await getEvents()
 
   return (
     // The Suspense boundary catches the "reading from URL" logic

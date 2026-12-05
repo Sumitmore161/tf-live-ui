@@ -24,6 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { useState, useEffect } from "react";
+import { createBooking } from "@/actions/booking";
 
 const bookingSchema = z.object({
     name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -50,7 +51,6 @@ export function BookingForm({ packageTitle, price, toCity, eventType, eventId, o
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
     const [userEmail, setUserEmail] = useState("");
-    const BASE_URL = process.env.NEXT_PUBLIC_DOMAIN_NAME;
     const form = useForm({
         resolver: zodResolver(bookingSchema),
         defaultValues: {
@@ -74,13 +74,12 @@ export function BookingForm({ packageTitle, price, toCity, eventType, eventId, o
 
         try {
             const token = localStorage.getItem("token");
-            const bookingResponse = await fetch(`${BASE_URL}/api/user/bookings`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                },
-                body: JSON.stringify({
+            if (!token) {
+                throw new Error("Not authenticated");
+            }
+
+            await createBooking(
+                {
                     eventId,
                     name: values.name,
                     email: values.email,
@@ -89,12 +88,9 @@ export function BookingForm({ packageTitle, price, toCity, eventType, eventId, o
                     toCity: toCity,
                     days: Number(values.days),
                     travelers: Number(values.travelers),
-                }),
-            });
-
-            if (!bookingResponse.ok) {
-                throw new Error("Failed to submit booking");
-            }
+                },
+                token
+            );
 
             // Success!
             setUserEmail(values.email);
@@ -236,47 +232,41 @@ export function BookingForm({ packageTitle, price, toCity, eventType, eventId, o
                         {isSubmitting ? "Processing..." : "Confirm Booking"}
                     </Button>
                 </div>
-            </form>
-        </Form>
+                </form>
+            </Form>
 
-        <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-            <AlertDialogContent className="bg-white">
-                <AlertDialogHeader>
-                    <AlertDialogTitle className="flex items-center gap-2 text-2xl">
-                        <span className="text-3xl">🎉</span>
-                        Booking Successful!
-                    </AlertDialogTitle>
-                    <AlertDialogDescription className="space-y-3 pt-4">
-                        <p className="text-base text-gray-700">
-                            Your travel request has been submitted successfully.
-                        </p>
-                        <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-600">Estimated Price:</span>
-                                <span className="text-xl font-bold text-green-600">
-                                    ₹{price.toLocaleString()}
-                                </span>
+            <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+                <AlertDialogContent className="bg-white">
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="flex items-center gap-2 text-2xl">
+                            <span className="text-3xl">🎉</span>
+                            Booking Successful!
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="space-y-3 pt-4">
+                            <p className="text-base text-gray-700">
+                                Your travel request has been submitted successfully.
+                            </p>
+                            <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-sm text-gray-600">Contact Email:</span>
+                                    <span className="text-sm font-medium text-gray-800">{userEmail}</span>
+                                </div>
                             </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-600">Contact Email:</span>
-                                <span className="text-sm font-medium text-gray-800">{userEmail}</span>
-                            </div>
-                        </div>
-                        <p className="text-sm text-gray-600 pt-2">
-                            We will contact you shortly to confirm your booking details.
-                        </p>
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogAction 
-                        onClick={handleSuccessClose}
-                        className="bg-[#F17235] hover:bg-[#d9622d]"
-                    >
-                        Close
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
-    </>
+                            <p className="text-sm text-gray-600 pt-2">
+                                We will contact you shortly to confirm your booking details.
+                            </p>
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogAction
+                            onClick={handleSuccessClose}
+                            className="bg-[#F17235] hover:bg-[#d9622d]"
+                        >
+                            Close
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </>
     );
 }

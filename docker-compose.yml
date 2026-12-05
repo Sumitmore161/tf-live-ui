@@ -4,13 +4,14 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        - NEXT_PUBLIC_DOMAIN_NAME=http://localhost:8080
-        - BACKEND_URL=http://host.docker.internal:8080
+        - NEXT_PUBLIC_DOMAIN_NAME=http://tf-live-backend-local:8080
+        - BACKEND_URL=http://tf-live-backend-local:8080
     container_name: tf-live-frontend-local
     ports:
       - "3000:3000"
     environment:
       - DATABASE_URL=postgresql://postgres:sumit@host.docker.internal:5432/travel_db
+      - BACKEND_URL=http://tf-live-backend-local:8080
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped

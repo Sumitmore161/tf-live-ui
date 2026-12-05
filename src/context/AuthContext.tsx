@@ -1,8 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-
-const API_BASE = process.env.NEXT_PUBLIC_DOMAIN_NAME;
+import { signIn as signInAction, signUp as signUpAction, logout as logoutAction } from '@/actions/auth';
 
 interface User {
   id: string;
@@ -40,16 +39,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const res = await fetch(`${API_BASE}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || data.message || 'Login failed');
-    }
+    const data = await signInAction(email, password);
 
     const token = data.token;
     const userObj: User = {
@@ -64,30 +54,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signUp = async (name: string, email: string, password: string) => {
-    const res = await fetch(`${API_BASE}/api/auth/signup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || data.message || 'Signup failed');
-    }
+    await signUpAction(name, email, password);
   };
 
   const signOut = async () => {
     // Call backend logout (best effort) then clear local session
     try {
       const token = localStorage.getItem('token');
-      await fetch(`${API_BASE}/api/auth/logout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({}),
-      });
+      if (token) {
+        await logoutAction(token);
+      }
     } catch {
       // Ignore logout errors; local session is cleared regardless
     } finally {

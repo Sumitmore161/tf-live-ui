@@ -29,7 +29,7 @@ function ItineraryLoadingFallback() {
 export default function Page({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   return (
     <Suspense fallback={<ItineraryLoadingFallback />}>

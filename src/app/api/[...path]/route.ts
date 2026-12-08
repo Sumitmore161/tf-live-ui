@@ -26,7 +26,7 @@ async function proxy(request: NextRequest, path: string[]) {
 
   const data = await response.arrayBuffer();
 
-  return new NextResponse(data, {
+  return new NextResponse(data, { 
     status: response.status,
     statusText: response.statusText,
     headers: {

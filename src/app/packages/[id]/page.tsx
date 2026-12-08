@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Calendar, MapPin, Clock, CheckCircle } from "lucide-react";
-import { getEvents } from "@/actions/event";
+import { getEventById } from "@/actions/event";
 import { BookNowButton } from "@/Home/components/Booking/BookNowButton";
 import { AuthenticatedItinerary } from "./AuthenticatedItinerary";
 import { BackButton } from "./BackButton";
@@ -17,11 +17,9 @@ interface PackagePageProps {
 export const dynamic = 'force-dynamic';
 
 export default async function PackageDetailPage(props: PackagePageProps) {
-
-    const events = await getEvents(100);
     const params = await props.params;
 
-    const pkg = events.find((p) => p.id === params.id);
+    const pkg = await getEventById(params.id);
 
     if (!pkg) {
         return notFound();

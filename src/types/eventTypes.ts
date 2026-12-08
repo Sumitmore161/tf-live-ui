@@ -24,4 +24,17 @@ export interface Event {
   description?: string | null;
 }
 
-export type EventsResponse = Event[];
+// Spring Boot Page response structure
+export interface PaginatedResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+  first: boolean;
+  last: boolean;
+  numberOfElements: number;
+  empty: boolean;
+}
+
+export type EventsResponse = Event[] | PaginatedResponse<Event>;

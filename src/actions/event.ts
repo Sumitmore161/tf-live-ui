@@ -4,9 +4,33 @@ import type { Event, EventsResponse } from '@/types/eventTypes';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8080';
 
-export async function getEvents(limit: number = 100): Promise<EventsResponse> {
+export interface GetEventsParams {
+  category?: string;
+  city?: string;
+  country?: string;
+  startDate?: string; // YYYY-MM-DD
+  endDate?: string;   // YYYY-MM-DD
+  minPrice?: number;
+  maxPrice?: number;
+  page?: number;
+  limit?: number;
+}
+
+export async function getEvents(params: GetEventsParams = {}): Promise<EventsResponse> {
   try {
-    const response = await fetch(`${BACKEND_URL}/api/events?limit=${limit}`, {
+    const searchParams = new URLSearchParams();
+
+    if (params.category) searchParams.set('category', params.category);
+    if (params.city) searchParams.set('city', params.city);
+    if (params.country) searchParams.set('country', params.country);
+    if (params.startDate) searchParams.set('startDate', params.startDate);
+    if (params.endDate) searchParams.set('endDate', params.endDate);
+    if (params.minPrice !== undefined) searchParams.set('minPrice', params.minPrice.toString());
+    if (params.maxPrice !== undefined) searchParams.set('maxPrice', params.maxPrice.toString());
+    if (params.page !== undefined) searchParams.set('page', params.page.toString());
+    if (params.limit !== undefined) searchParams.set('limit', params.limit.toString());
+
+    const response = await fetch(`${BACKEND_URL}/api/events?${searchParams.toString()}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

@@ -6,10 +6,10 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { PriceDisplay } from "@/app/packages/[id]/PriceDisplay"
-import { Models } from "@/prisma/contract"
+import type { Event } from '@/types/eventTypes'
 
 interface PackageCardProps {
-  pkg: Models.public_Event
+  pkg: Event
 }
 
 const categoryColors: Record<string, string> = {
@@ -20,8 +20,8 @@ const categoryColors: Record<string, string> = {
   Culture: "bg-amber-100 text-amber-700",
 }
 
-function getTravelDateRange(startDate: string): string {
-  const eventDate = new Date(startDate)
+function getTravelDateRange(startDate: [number, number, number]): string {
+  const eventDate = new Date(startDate[0], startDate[1] - 1, startDate[2])
   const travelStart = new Date(eventDate)
   travelStart.setDate(eventDate.getDate() - 2)
   const travelEnd = new Date(eventDate)
@@ -34,15 +34,15 @@ function getTravelDateRange(startDate: string): string {
 }
 
 export function PackageCard({ pkg }: PackageCardProps) {
-  // Convert Decimal to number for price display
-  const currentPrice = pkg.current_price ? Number(pkg.current_price) : 0;
+  // currentPrice is already a number
+  const currentPrice = pkg.currentPrice ?? 0;
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-200 hover:shadow-md sm:flex-row">
       {/* Image */}
       <div className="relative h-48 w-full shrink-0 overflow-hidden sm:h-auto sm:w-64 md:w-72">
         <Image
-          src={pkg.image_url || "/placeholder.svg"}
+          src={pkg.imageUrl || "/placeholder.svg"}
           alt={pkg.title}
           fill
           className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -72,7 +72,7 @@ export function PackageCard({ pkg }: PackageCardProps) {
             </div>
             <div className="flex items-center gap-1.5">
               <Calendar className="h-4 w-4" />
-              <span>{getTravelDateRange(pkg.start_date)}</span>
+              <span>{getTravelDateRange(pkg.startDate)}</span>
             </div>
           </div>
         </div>

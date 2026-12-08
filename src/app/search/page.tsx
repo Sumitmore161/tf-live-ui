@@ -1,11 +1,13 @@
 // app/search/page.tsx
-export const dynamic = "force-dynamic";
 import { Suspense } from "react"
 import SearchResultsPage from "./search"
-import { getEvents } from "@/lib/data-service"
+import { getEvents } from "@/actions/event"
+
+// Force dynamic rendering to avoid build-time data fetching (backend not available during Docker build)
+export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-  const events = await getEvents()
+  const events = await getEvents(100)
 
   return (
     // The Suspense boundary catches the "reading from URL" logic

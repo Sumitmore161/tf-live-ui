@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react"
 import { EmptyState, PackageCard, SearchHeader, FilterSidebar } from "./components"
-import { useSearchParams } from 'next/navigation' 
-import { Models } from "@/prisma/contract"
+import { useSearchParams } from 'next/navigation'
+import type { Event } from '@/types/eventTypes'
+
 // Helper to format date for display (travel dates are 1-2 days before event)
-function getTravelDates(startDate: string): string[] {
-  const eventDate = new Date(startDate)
+function getTravelDates(startDate: [number, number, number]): string[] {
+  const eventDate = new Date(startDate[0], startDate[1] - 1, startDate[2])
   const dates: string[] = []
 
   const d1 = new Date(eventDate); d1.setDate(eventDate.getDate() - 1);
@@ -18,9 +19,11 @@ function getTravelDates(startDate: string): string[] {
     d1.toISOString().split('T')[0]
   ]
 }
+
 interface SearchResultsPageProps {
-    events: Models.public_Event[];
+    events: Event[];
 }
+
 export default function SearchResultsPage({ events }: SearchResultsPageProps) {
   // Search header state
   const searchParams = useSearchParams();
@@ -54,7 +57,7 @@ export default function SearchResultsPage({ events }: SearchResultsPageProps) {
       (p) => `${p.city}, ${p.country}` === selectedDestination
     )
 
-    const allDates = filtered.flatMap((p) => getTravelDates(p.start_date))
+    const allDates = filtered.flatMap((p) => getTravelDates(p.startDate))
     return [...new Set(allDates)].sort((a, b) => new Date(a).getTime() - new Date(b).getTime())
   }, [selectedDestination, events])
 
@@ -90,7 +93,7 @@ export default function SearchResultsPage({ events }: SearchResultsPageProps) {
     // Filter by date (travel date matches 1-2 days before event)
     if (selectedDate) {
       result = result.filter((p) => {
-        const travelDates = getTravelDates(p.start_date)
+        const travelDates = getTravelDates(p.startDate)
         return travelDates.includes(selectedDate)
       })
     }
@@ -104,8 +107,8 @@ export default function SearchResultsPage({ events }: SearchResultsPageProps) {
 
     // Sort by date
     result.sort((a, b) => {
-      const dateA = new Date(a.start_date).getTime()
-      const dateB = new Date(b.start_date).getTime()
+      const dateA = new Date(a.startDate[0], a.startDate[1] - 1, a.startDate[2]).getTime()
+      const dateB = new Date(b.startDate[0], b.startDate[1] - 1, b.startDate[2]).getTime()
       return sortByDateAsc ? dateA - dateB : dateB - dateA
     })
 

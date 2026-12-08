@@ -4,14 +4,14 @@ import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { UpcomingTravelCard } from "@/Home/components/";
 import { Button } from "@/components/ui/button";
-import { Models } from "@/prisma/contract";
+import type { Event } from '@/types/eventTypes';
 
 interface TravelForEventsProps {
-  events: Models.public_Event[];
+  events: Event[];
 }
 
 // Extract distinct categories from fetched events (auto-adapts to DB)
-const getDistinctCategories = (events: Models.public_Event[]) => {
+const getDistinctCategories = (events: Event[]) => {
   const categories = new Set<string>();
   events.forEach((event) => {
     if (event.category) {
@@ -46,7 +46,7 @@ export default function TravelForEvents({ events }: TravelForEventsProps) {
   const displayPackages = events
     .filter((event) => {
       // Date range filter: start_date must be between today and 30 days from now
-      const startDate = new Date(event.start_date);
+      const startDate = new Date(event.startDate[0], event.startDate[1] - 1, event.startDate[2]);
       const isInDateRange = startDate >= today && startDate <= oneMonthFromNow;
 
       // Category filter (uses dynamic categories from data)
@@ -58,8 +58,8 @@ export default function TravelForEvents({ events }: TravelForEventsProps) {
     })
     .map((event) => {
       // Calculate date range string (e.g., "Apr 10 – Apr 12")
-      const start = new Date(event.start_date);
-      const end = new Date(event.end_date);
+      const start = new Date(event.startDate[0], event.startDate[1] - 1, event.startDate[2]);
+      const end = new Date(event.endDate[0], event.endDate[1] - 1, event.endDate[2]);
       const dateRange = `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 
       return {

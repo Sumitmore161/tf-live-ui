@@ -1,20 +1,24 @@
 import { notFound } from "next/navigation";
 import { Calendar, MapPin, Clock, CheckCircle } from "lucide-react";
-import { getEvents } from "@/lib/data-service";
+import { getEvents } from "@/actions/event";
 import { BookNowButton } from "@/Home/components/Booking/BookNowButton";
 import { AuthenticatedItinerary } from "./AuthenticatedItinerary";
 import { BackButton } from "./BackButton";
 import { PriceDisplay } from "./PriceDisplay";
 import {IMAGES} from "@/constants/Images";
+
 interface PackagePageProps {
     params: Promise<{
         id: string;
     }>;
 }
 
+// Force dynamic rendering to avoid build-time data fetching (backend not available during Docker build)
+export const dynamic = 'force-dynamic';
+
 export default async function PackageDetailPage(props: PackagePageProps) {
-    
-    const events = await getEvents();
+
+    const events = await getEvents(100);
     const params = await props.params;
 
     const pkg = events.find((p) => p.id === params.id);
@@ -22,12 +26,18 @@ export default async function PackageDetailPage(props: PackagePageProps) {
     if (!pkg) {
         return notFound();
     }
+
+    // Helper to format dates from tuple
+    const startDate = new Date(pkg.startDate[0], pkg.startDate[1] - 1, pkg.startDate[2]);
+    const endDate = new Date(pkg.endDate[0], pkg.endDate[1] - 1, pkg.endDate[2]);
+    const diffDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+
     return (
         <main className="min-h-screen bg-background">
             {/* Hero Section with Image */}
             <div className="relative h-[400px] w-full lg:h-[500px]">
                 <img
-                    src={pkg.image_url || IMAGES[pkg.category as keyof typeof IMAGES] || IMAGES.CONCERT}
+                    src={pkg.imageUrl || IMAGES[pkg.category as keyof typeof IMAGES] || IMAGES.CONCERT}
                     alt={pkg.title}
                     className="h-full w-full object-cover"
                 />
@@ -64,17 +74,12 @@ export default async function PackageDetailPage(props: PackagePageProps) {
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Calendar className="h-5 w-5 text-primary" />
-                                    <span>{pkg.start_date} - {pkg.end_date}</span>
+                                    <span>{startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - {endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Clock className="h-5 w-5 text-primary" />
                                     <span>
-                                        {(() => {
-                                            const start = new Date(pkg.start_date);
-                                            const end = new Date(pkg.end_date);
-                                            const diffDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-                                            return `${diffDays}D / ${diffDays > 0 ? diffDays - 1 : 0}N`;
-                                        })()}
+                                        {diffDays}D / {diffDays > 0 ? diffDays - 1 : 0}N
                                     </span>
                                 </div>
                             </div>
@@ -100,18 +105,18 @@ export default async function PackageDetailPage(props: PackagePageProps) {
                     {/* Sidebar Booking Card */}
                     <div className="lg:col-span-1">
                         <div className="sticky top-6 rounded-xl bg-card border border-border p-6 shadow-lg">
-                            <PriceDisplay price={pkg.current_price ? Number(pkg.current_price) : 0} />
+                            <PriceDisplay price={pkg.currentPrice ?? 0} />
 
                             <div className="space-y-3">
                                 <BookNowButton
                                     packageTitle={pkg.title}
-                                    price={pkg.current_price ? Number(pkg.current_price) : 0}
+                                    price={pkg.currentPrice ?? 0}
                                     toCity={pkg.city}
                                     eventType={pkg.category}
                                     eventId={pkg.id}
                                 />
                                 <AuthenticatedItinerary toCity={pkg.city} eventType={pkg.category}/>
-                            </div>  
+                            </div>
 
                             <p className="mt-4 text-xs text-center text-muted-foreground">
                                 *Prices are subject to availability.

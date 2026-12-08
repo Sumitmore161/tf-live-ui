@@ -5,14 +5,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { UpcomingTravelCard } from "@/Home/components/";
 import { Button } from "@/components/ui/button";
 import NoPackagesListed from "@/Home/components/NoPackagesListed";
-import { Models } from "@/prisma/contract";
+import type { Event } from '@/types/eventTypes';
 
 interface UpcomingTravelProps {
-  events: Models.public_Event[]
+  events: Event[]
 }
 
 // Extract distinct categories from fetched events (auto-adapts to DB)
-const getDistinctCategories = (events: Models.public_Event[]) => {
+const getDistinctCategories = (events: Event[]) => {
   const categories = new Set<string>()
   events.forEach((event) => {
     if (event.category) {
@@ -38,7 +38,7 @@ export default function UpcomingTravel({ events }: UpcomingTravelProps) {
   // Filter and sort events within 1-2 month window (30-60 days from today) and by category
   const displayPackages = events
     .filter((event) => {
-      const startDate = new Date(event.start_date)
+      const startDate = new Date(event.startDate[0], event.startDate[1] - 1, event.startDate[2])
       const isInDateRange = startDate >= oneMonthFromNow && startDate <= twoMonthsFromNow
 
       // Category filter - dynamic allowed categories from DB
@@ -49,7 +49,11 @@ export default function UpcomingTravel({ events }: UpcomingTravelProps) {
 
       return isInDateRange && matchesCategory
     })
-    .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime())
+    .sort((a, b) => {
+      const dateA = new Date(a.startDate[0], a.startDate[1] - 1, a.startDate[2]);
+      const dateB = new Date(b.startDate[0], b.startDate[1] - 1, b.startDate[2]);
+      return dateA.getTime() - dateB.getTime();
+    })
     .map((event) => ({
       ...event,
       // These fields don't exist in the Event model, provide defaults for UI compatibility

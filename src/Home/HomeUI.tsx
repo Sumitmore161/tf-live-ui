@@ -10,10 +10,10 @@ import {
   WhyTravelWithUs,
   TravelForEventsUI
 } from "@/Home/Sections"
-import { Models } from '@/prisma/contract';
+import type { Event } from '@/types/eventTypes';
 
 interface HomeUIProps {
-  events: Models.public_Event[];
+  events: Event[];
 }
 
 const HomeUI = ({ events }: HomeUIProps) => {

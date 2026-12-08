@@ -4,10 +4,10 @@ import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { UpcomingTravelCard } from "@/Home/components";
 import { Button } from "@/components/ui/button";
-import { Models } from "@/prisma/contract";
+import type { Event } from "@/types/eventTypes";
 
 interface NoPackagesListedProps {
-  events: Models.public_Event[];
+  events: Event[];
   categories: string[];
   /** Date range for filtering events (start_date must be between from and to) */
   dateRange?: { from: Date; to: Date };
@@ -50,7 +50,7 @@ export default function NoPackagesListed({
   // Filter events based on date range and category
   const displayPackages = events
     .filter((event) => {
-      const startDate = new Date(event.start_date);
+      const startDate = new Date(event.startDate[0], event.startDate[1] - 1, event.startDate[2]);
 
       // Date range filter
       const isInDateRange = startDate >= dateFrom && startDate <= dateTo;

@@ -4,9 +4,10 @@ import React, { useState, useRef, useEffect } from 'react'
 import { Search, MapPin, Calendar, ChevronDown, AlertCircle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
-import { Models } from '@/prisma/contract'
+import type { Event } from '@/types/eventTypes';
+
 interface SearchBarProps {
-  events: Models.public_Event[];
+  events: Event[];
 }
 
 const SearchBar = ({events}: SearchBarProps) => {
@@ -31,18 +32,18 @@ const SearchBar = ({events}: SearchBarProps) => {
   );
 
   // Find matching events for selected destination
-  const matchingEvents = destination 
+  const matchingEvents = destination
     ? categoryEvents.filter(event => `${event.city}, ${event.country}` === destination)
     : [];
 
   // Calculate allowed dates (1 and 2 days before start_date)
   const allowedDates = matchingEvents.flatMap(event => {
-    const startDate = new Date(event.start_date);
+    const startDate = new Date(event.startDate[0], event.startDate[1] - 1, event.startDate[2]);
     const oneDayBefore = new Date(startDate);
     oneDayBefore.setDate(startDate.getDate() - 1);
     const twoDaysBefore = new Date(startDate);
     twoDaysBefore.setDate(startDate.getDate() - 2);
-    
+
     return [
       twoDaysBefore.toISOString().split('T')[0],
       oneDayBefore.toISOString().split('T')[0]
@@ -84,7 +85,7 @@ const SearchBar = ({events}: SearchBarProps) => {
     if (category) params.set('category', category)
     if (destination) params.set('destination', destination)
     if (date) params.set('date', date)
-    
+
     router.push(`/search?${params.toString()}`)
   }
 
@@ -216,7 +217,7 @@ const SearchBar = ({events}: SearchBarProps) => {
               className={`w-full md:w-auto flex items-center justify-center gap-2 px-8 py-4 md:py-5 rounded-xl md:rounded-full font-bold text-white transition-all shadow-lg shadow-[#F17235]/30 ${isSearchDisabled
                 ? 'bg-gray-300 cursor-not-allowed grayscale'
                 : 'button-primary'
-                
+
               }`}
             >
               <Search className="w-5 h-5" />

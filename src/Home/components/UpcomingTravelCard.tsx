@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Bell, Calendar, Clock, MapPin } from "lucide-react"
-import { Models } from "@/prisma/contract"
+import type { Event } from "@/types/eventTypes"
 import { IMAGES } from "@/constants/Images"
 
 const eventTypeIcons: Record<string, string> = {
@@ -15,9 +15,8 @@ const eventTypeIcons: Record<string, string> = {
     THEATRE: "🎭",
 }
 
-
 interface TravelPackageCardProps {
-    package: Models.public_Event & { duration?: string }
+    package: Event & { duration?: string }
 }
 
 export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardProps) {
@@ -27,11 +26,13 @@ export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardPr
     const ctaTitle = "View Details";
     const Icon = Bell;
 
-    // Calculate date range from start_date and end_date
-    const dateRange = `${new Date(pkg.start_date).toLocaleDateString('en-US', {
+    // Calculate date range from startDate and endDate
+    const startDate = new Date(pkg.startDate[0], pkg.startDate[1] - 1, pkg.startDate[2]);
+    const endDate = new Date(pkg.endDate[0], pkg.endDate[1] - 1, pkg.endDate[2]);
+    const dateRange = `${startDate.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric'
-    })} - ${new Date(pkg.end_date).toLocaleDateString('en-US', {
+    })} - ${endDate.toLocaleDateString('en-US', {
         month: 'long',
         day: 'numeric',
         year: 'numeric'
@@ -39,10 +40,10 @@ export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardPr
 
     // Get fallback image based on category
     const fallbackImage = IMAGES[pkg.category as keyof typeof IMAGES] || IMAGES.CONCERT;
-    const imageSrc = (imageError || !pkg.image_url) ? fallbackImage : pkg.image_url;
+    const imageSrc = (imageError || !pkg.imageUrl) ? fallbackImage : pkg.imageUrl;
 
-    // Convert Decimal to number for price display
-    const currentPrice = pkg.current_price ? Number(pkg.current_price) : null;
+    // currentPrice is already a number
+    const currentPrice = pkg.currentPrice ?? null;
 
     return (
         <article className="group relative flex h-[442px] w-[300px] shrink-0 flex-col overflow-hidden rounded-xl bg-card transition-transform duration-300 hover:scale-[1.02]">
@@ -95,7 +96,7 @@ export default function UpcomingTravelCard({ package: pkg }: TravelPackageCardPr
                                     From
                                 </p>
                                 <p className="text-lg font-bold text-primary">
-                                    ₹{currentPrice.toLocaleString("en-IN")}*
+                                    {currentPrice.toLocaleString("en-IN")}*
                                 </p>
                             </>
                         ) : (
